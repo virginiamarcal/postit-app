@@ -14,7 +14,7 @@ async function desenhar() {
     texto.textContent = t.text;
     const feito = document.createElement('button');
     feito.className = 'feito';
-    feito.textContent = 'feito ✓';
+    feito.textContent = '✓';
     feito.title = 'Marcar como feito';
     feito.onclick = () => window.api.toggleDone(t.id);
     li.append(hora, texto, feito);

@@ -99,7 +99,7 @@ function updateAlertState() {
 // cima de tudo. Ele só sai quando ela fecha no X ou marca tudo como feito.
 // Fechado, fica fechado até o dia seguinte, a não ser que entre um compromisso
 // novo para hoje: aí ele volta, porque é coisa que ela ainda não viu.
-const MINI_LARGURA = 300;
+const MINI_LARGURA = 210;
 let miniWin = null;
 
 function miniDeveAparecer() {
@@ -132,7 +132,7 @@ function abrirMini() {
     return;
   }
   miniWin = new BrowserWindow({
-    ...posicaoMini(120),
+    ...posicaoMini(80),
     show: false,
     frame: false,
     transparent: true,
@@ -758,7 +758,7 @@ ipcMain.handle('mini:fechar', () => {
 ipcMain.handle('mini:altura', (_e, h) => {
   if (!miniWin || miniWin.isDestroyed()) return;
   const [x, y] = miniWin.getPosition();
-  const altura = Math.max(80, Math.min(Math.round(h), 520));
+  const altura = Math.max(50, Math.min(Math.round(h), 400));
   miniWin.setBounds({ x, y, width: MINI_LARGURA, height: altura });
 });
 ipcMain.handle('autor:instagram', () => shell.openExternal(AUTOR.instagram));
