@@ -1,5 +1,5 @@
 const lista = document.getElementById('lista');
-const gato = document.getElementById('gato');
+const postit = document.getElementById('postit');
 
 async function desenhar() {
   const tarefas = await window.api.getToday();
@@ -12,19 +12,16 @@ async function desenhar() {
     const texto = document.createElement('span');
     texto.className = 'texto';
     texto.textContent = t.text;
-    const feito = document.createElement('button');
-    feito.className = 'feito';
-    feito.textContent = '✓';
-    feito.title = 'Marcar como feito';
-    feito.onclick = () => window.api.toggleDone(t.id);
-    li.append(hora, texto, feito);
+    li.append(hora, texto);
     lista.append(li);
   }
   const skin = await window.api.getSkin();
-  if (skin) gato.src = `../assets/skins/${skin.id}/app.png`;
-  // a janela acompanha o tamanho da lista
+  const largura = await window.api.miniLargura();
+  postit.style.width = `${largura}px`;
+  applySkin(postit, skin, { width: largura, pad: 4 });
+  // a janela acompanha a altura do papel
   requestAnimationFrame(() => {
-    window.api.miniAltura(Math.ceil(document.body.scrollHeight));
+    window.api.miniAltura(Math.ceil(postit.getBoundingClientRect().height) + 4);
   });
 }
 

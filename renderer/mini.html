@@ -6,53 +6,56 @@
 <link rel="stylesheet" href="shared.css" />
 <style>
   html, body { overflow: hidden; background: transparent; }
-  /* Mini post-it que fica por cima de tudo enquanto houver compromisso hoje.
-     Só some quando ela fecha (no X) ou quando marca tudo como feito. */
-  .nota {
-    margin: 6px 10px 10px 6px;
-    background: #FFE066;
-    border-radius: 3px 3px 14px 3px;
-    box-shadow: 4px 6px 14px rgba(0,0,0,.28);
-    transform: rotate(-1.5deg);
-    animation: entra .45s cubic-bezier(.22,1,.36,1);
+  /* Mini post-it que fica por cima de tudo no dia do compromisso. É só aviso:
+     sai quando ela fecha no X (ou quando o dia fica sem pendência, porque ela
+     resolveu tudo no post-it grande). Usa a mesma arte do grande, em miniatura:
+     o gatinho espiando por cima do papel. */
+  .postit {
+    position: relative;
+    filter: drop-shadow(3px 6px 10px rgba(0,0,0,0.35));
+    animation: entra .5s cubic-bezier(.22,1,.36,1);
   }
-  @keyframes entra { from { transform: translateY(-30px) rotate(-1.5deg); opacity: 0; } }
-  .topo {
-    display: flex; align-items: center; gap: 5px;
-    padding: 4px 5px 3px 7px;
-    -webkit-app-region: drag; /* arrasta pelo topo */
-    border-bottom: 1px dashed rgba(59,50,38,.25);
+  @keyframes entra { from { transform: translateY(-40px); opacity: 0; } }
+  .bg { position: absolute; left: 0; width: 100%; background-repeat: no-repeat; background-size: 100% 100%; }
+  .bg-head { top: 0; height: var(--head-h); background-image: var(--head-img); }
+  .bg-mid  { top: var(--head-h); bottom: var(--foot-h); background-image: var(--mid-img); }
+  .bg-foot { bottom: 0; height: var(--foot-h); background-image: var(--foot-img); }
+  /* arrasta pelo gatinho */
+  .arrasta { position: absolute; top: 0; left: 0; right: 0; height: var(--paper-top); -webkit-app-region: drag; }
+  .conteudo {
+    position: relative;
+    padding: var(--paper-top) var(--paper-right) calc(var(--foot-h) * .45) var(--paper-left);
+    min-height: calc(var(--head-h) + var(--foot-h));
   }
-  .topo img { width: 18px; height: 18px; image-rendering: auto; }
-  .topo h1 { flex: 1; margin: 0; font-size: 12px; font-weight: 700; }
+  .topo { display: flex; align-items: center; gap: 6px; border-bottom: 1px dashed rgba(59,50,38,.3); padding-bottom: 4px; }
+  .topo h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 800; color: #5c4a1e; }
   .fechar {
-    -webkit-app-region: no-drag;
-    width: 18px; height: 18px; border-radius: 50%;
-    background: rgba(59,50,38,.12); color: #3b3226;
-    font-size: 13px; line-height: 18px; padding: 0; text-align: center;
+    width: 24px; height: 24px; border-radius: 50%; padding: 0;
+    background: rgba(59,50,38,.14); color: #3b3226;
+    font-size: 17px; line-height: 24px; text-align: center;
   }
-  .fechar:hover { background: rgba(59,50,38,.25); }
-  ul { list-style: none; margin: 0; padding: 3px 7px 6px; }
-  li { display: flex; align-items: center; gap: 5px; padding: 2px 0; font-size: 12px; }
-  .hora { font-weight: 700; min-width: 34px; }
+  .fechar:hover { background: rgba(59,50,38,.28); }
+  ul { list-style: none; margin: 0; padding: 4px 0 0; }
+  li { display: flex; gap: 7px; padding: 3px 0; font-size: 16px; line-height: 1.25; }
+  .hora { font-weight: 700; min-width: 45px; }
   .texto { flex: 1; word-break: break-word; }
-  .feito {
-    -webkit-app-region: no-drag;
-    background: rgba(59,50,38,.12); color: #3b3226;
-    border-radius: 8px; padding: 1px 6px; font-size: 11px;
-  }
-  .feito:hover { background: #8bc48a; }
 </style>
 </head>
 <body>
-  <div class="nota" id="nota">
-    <div class="topo">
-      <img id="gato" alt="" />
-      <h1>Compromisso hoje</h1>
-      <button class="fechar" id="fechar" title="Fechar até amanhã (ou até surgir outro compromisso)">×</button>
+  <div class="postit" id="postit">
+    <div class="bg bg-head"></div>
+    <div class="bg bg-mid"></div>
+    <div class="bg bg-foot"></div>
+    <div class="arrasta"></div>
+    <div class="conteudo">
+      <div class="topo">
+        <h1>Compromisso hoje</h1>
+        <button class="fechar" id="fechar" title="Fechar">×</button>
+      </div>
+      <ul id="lista"></ul>
     </div>
-    <ul id="lista"></ul>
   </div>
+  <script src="skin.js"></script>
   <script src="mini.js"></script>
 </body>
 </html>

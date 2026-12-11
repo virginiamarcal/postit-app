@@ -29,4 +29,5 @@ contextBridge.exposeInMainWorld('api', {
   onTasksChanged: (cb) => ipcRenderer.on('tasks-changed', cb),
   miniFechar: () => ipcRenderer.invoke('mini:fechar'),
   miniAltura: (h) => ipcRenderer.invoke('mini:altura', h),
+  miniLargura: () => ipcRenderer.invoke('mini:largura'),
 });

@@ -94,12 +94,15 @@ function updateAlertState() {
   }
 }
 
+const { panelSizeFor } = require('./renderer/skin.js');
+
 // ---- mini post-it dos compromissos de hoje ----
 // Além de piscar na barra, no dia do compromisso abre um post-it pequeno por
 // cima de tudo. Ele só sai quando ela fecha no X ou marca tudo como feito.
 // Fechado, fica fechado até o dia seguinte, a não ser que entre um compromisso
 // novo para hoje: aí ele volta, porque é coisa que ela ainda não viu.
-const MINI_LARGURA = 210;
+// papel com ~260 px úteis, seja qual for a arte do gato escolhido
+const miniLargura = () => panelSizeFor(currentSkin(), 260, 0).width;
 let miniWin = null;
 
 function miniDeveAparecer() {
@@ -119,10 +122,10 @@ function posicaoMini(altura) {
       return salvo.x >= a.x && salvo.x + 60 < a.x + a.width &&
              salvo.y >= a.y && salvo.y + 40 < a.y + a.height;
     });
-    if (cabe) return { x: salvo.x, y: salvo.y, width: MINI_LARGURA, height: altura };
+    if (cabe) return { x: salvo.x, y: salvo.y, width: miniLargura(), height: altura };
   }
   const work = screen.getPrimaryDisplay().workArea;
-  return { x: work.x + work.width - MINI_LARGURA - 16, y: work.y + 16, width: MINI_LARGURA, height: altura };
+  return { x: work.x + work.width - miniLargura() - 16, y: work.y + 16, width: miniLargura(), height: altura };
 }
 
 function abrirMini() {
@@ -132,7 +135,7 @@ function abrirMini() {
     return;
   }
   miniWin = new BrowserWindow({
-    ...posicaoMini(80),
+    ...posicaoMini(200),
     show: false,
     frame: false,
     transparent: true,
@@ -176,7 +179,7 @@ function atualizarMini() {
   else fecharMiniJanela();
 }
 
-const { panelSizeFor } = require('./renderer/skin.js');
+
 
 // ---- lembrete de água ----
 // O gatinho aparece na lateral da tela segurando um copo d'água. O desenho já
@@ -755,11 +758,12 @@ ipcMain.handle('mini:fechar', () => {
   });
   fecharMiniJanela();
 });
+ipcMain.handle('mini:largura', () => miniLargura());
 ipcMain.handle('mini:altura', (_e, h) => {
   if (!miniWin || miniWin.isDestroyed()) return;
   const [x, y] = miniWin.getPosition();
-  const altura = Math.max(50, Math.min(Math.round(h), 400));
-  miniWin.setBounds({ x, y, width: MINI_LARGURA, height: altura });
+  const altura = Math.max(80, Math.min(Math.round(h), 600));
+  miniWin.setBounds({ x, y, width: miniLargura(), height: altura });
 });
 ipcMain.handle('autor:instagram', () => shell.openExternal(AUTOR.instagram));
 ipcMain.handle('skins:list', () => ({ skins, currentId: currentSkin()?.id || null }));
