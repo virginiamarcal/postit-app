@@ -62,6 +62,7 @@ function nowHM() {
 
 function updateAlertState() {
   const pending = store.hasPendingToday(todayStr());
+  atualizarMini();
 
   if (!pending) {
     if (blinkTimer) { clearInterval(blinkTimer); blinkTimer = null; }
@@ -91,6 +92,88 @@ function updateAlertState() {
       }
     }, 700);
   }
+}
+
+// ---- mini post-it dos compromissos de hoje ----
+// Além de piscar na barra, no dia do compromisso abre um post-it pequeno por
+// cima de tudo. Ele só sai quando ela fecha no X ou marca tudo como feito.
+// Fechado, fica fechado até o dia seguinte, a não ser que entre um compromisso
+// novo para hoje: aí ele volta, porque é coisa que ela ainda não viu.
+const MINI_LARGURA = 300;
+let miniWin = null;
+
+function miniDeveAparecer() {
+  const hoje = todayStr();
+  const tarefas = store.getTodayTasks(hoje);
+  if (!tarefas.length) return false;
+  const fechado = store.getSetting('miniFechado', null);
+  if (!fechado || fechado.dia !== hoje) return true;
+  return tarefas.some((t) => !fechado.ids.includes(t.id));
+}
+
+function posicaoMini(altura) {
+  const salvo = store.getSetting('miniPos', null);
+  if (salvo) {
+    const cabe = screen.getAllDisplays().some((d) => {
+      const a = d.workArea;
+      return salvo.x >= a.x && salvo.x + 60 < a.x + a.width &&
+             salvo.y >= a.y && salvo.y + 40 < a.y + a.height;
+    });
+    if (cabe) return { x: salvo.x, y: salvo.y, width: MINI_LARGURA, height: altura };
+  }
+  const work = screen.getPrimaryDisplay().workArea;
+  return { x: work.x + work.width - MINI_LARGURA - 16, y: work.y + 16, width: MINI_LARGURA, height: altura };
+}
+
+function abrirMini() {
+  if (miniWin && !miniWin.isDestroyed()) {
+    if (!miniWin.isVisible()) miniWin.showInactive();
+    miniWin.setAlwaysOnTop(true, 'screen-saver');
+    return;
+  }
+  miniWin = new BrowserWindow({
+    ...posicaoMini(120),
+    show: false,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    title: 'Post-it — compromissos de hoje',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+    },
+  });
+  miniWin.setAlwaysOnTop(true, 'screen-saver');
+  miniWin.setVisibleOnAllWorkspaces(true);
+  miniWin.loadFile(path.join(__dirname, 'renderer', 'mini.html'));
+  // aparece sem roubar o foco de quem está digitando
+  miniWin.once('ready-to-show', () => miniWin.showInactive());
+  miniWin.on('moved', () => {
+    if (!miniWin || miniWin.isDestroyed()) return;
+    const [x, y] = miniWin.getPosition();
+    store.setSetting('miniPos', { x, y });
+  });
+  // outro programa em tela cheia pode derrubar a flag: reafirma ao perder o foco
+  miniWin.on('blur', () => {
+    if (miniWin && !miniWin.isDestroyed()) miniWin.setAlwaysOnTop(true, 'screen-saver');
+  });
+  miniWin.on('closed', () => { miniWin = null; });
+}
+
+function fecharMiniJanela() {
+  if (miniWin && !miniWin.isDestroyed()) miniWin.destroy();
+  miniWin = null;
+}
+
+function atualizarMini() {
+  if (!store) return;
+  if (miniDeveAparecer()) abrirMini();
+  else fecharMiniJanela();
 }
 
 const { panelSizeFor } = require('./renderer/skin.js');
@@ -177,7 +260,7 @@ function setSkin(id) {
   }
   // O novo papel pode ter outra proporção: a janela acompanha.
   if (panelWin && !panelWin.isDestroyed()) positionPanel();
-  for (const w of [panelWin, boardWin]) {
+  for (const w of [panelWin, boardWin, miniWin]) {
     if (w && !w.isDestroyed()) w.webContents.send('skin-changed', currentSkin());
   }
   updateAlertState();
@@ -185,7 +268,7 @@ function setSkin(id) {
 
 function broadcastChange() {
   updateAlertState();
-  for (const w of [panelWin, boardWin]) {
+  for (const w of [panelWin, boardWin, miniWin]) {
     if (w && !w.isDestroyed()) w.webContents.send('tasks-changed');
   }
 }
@@ -497,6 +580,8 @@ function checkToasts() {
     }
   }
   if (due.length) broadcastChange();
+  // vira o dia com o programa aberto: confere se hoje tem compromisso
+  atualizarMini();
 }
 
 function setAutoStart(enabled) {
@@ -663,6 +748,19 @@ ipcMain.handle('agua:set', (_e, patch) => {
 });
 ipcMain.handle('agua:testar', () => mostrarLembrete(RECADOS_AGUA[0]));
 ipcMain.handle('lembrete:fechar', () => esconderLembrete());
+ipcMain.handle('mini:fechar', () => {
+  store.setSetting('miniFechado', {
+    dia: todayStr(),
+    ids: store.getTodayTasks(todayStr()).map((t) => t.id),
+  });
+  fecharMiniJanela();
+});
+ipcMain.handle('mini:altura', (_e, h) => {
+  if (!miniWin || miniWin.isDestroyed()) return;
+  const [x, y] = miniWin.getPosition();
+  const altura = Math.max(80, Math.min(Math.round(h), 520));
+  miniWin.setBounds({ x, y, width: MINI_LARGURA, height: altura });
+});
 ipcMain.handle('autor:instagram', () => shell.openExternal(AUTOR.instagram));
 ipcMain.handle('skins:list', () => ({ skins, currentId: currentSkin()?.id || null }));
 ipcMain.handle('skins:current', () => currentSkin());

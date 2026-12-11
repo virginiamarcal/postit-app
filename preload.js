@@ -27,4 +27,6 @@ contextBridge.exposeInMainWorld('api', {
   closeBoard: () => ipcRenderer.invoke('board:close'),
   getTodayStr: () => ipcRenderer.invoke('today:get'),
   onTasksChanged: (cb) => ipcRenderer.on('tasks-changed', cb),
+  miniFechar: () => ipcRenderer.invoke('mini:fechar'),
+  miniAltura: (h) => ipcRenderer.invoke('mini:altura', h),
 });

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Post-it — compromissos de hoje</title>
+<link rel="stylesheet" href="shared.css" />
+<style>
+  html, body { overflow: hidden; background: transparent; }
+  /* Mini post-it que fica por cima de tudo enquanto houver compromisso hoje.
+     Só some quando ela fecha (no X) ou quando marca tudo como feito. */
+  .nota {
+    margin: 8px 12px 14px 8px;
+    background: #FFE066;
+    border-radius: 3px 3px 14px 3px;
+    box-shadow: 4px 6px 14px rgba(0,0,0,.28);
+    transform: rotate(-1.5deg);
+    animation: entra .45s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes entra { from { transform: translateY(-30px) rotate(-1.5deg); opacity: 0; } }
+  .topo {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 8px 6px 10px;
+    -webkit-app-region: drag; /* arrasta pelo topo */
+    border-bottom: 1px dashed rgba(59,50,38,.25);
+  }
+  .topo img { width: 26px; height: 26px; image-rendering: auto; }
+  .topo h1 { flex: 1; margin: 0; font-size: 14px; font-weight: 700; }
+  .fechar {
+    -webkit-app-region: no-drag;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(59,50,38,.12); color: #3b3226;
+    font-size: 16px; line-height: 26px; text-align: center;
+  }
+  .fechar:hover { background: rgba(59,50,38,.25); }
+  ul { list-style: none; margin: 0; padding: 6px 10px 10px; }
+  li { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 14px; }
+  .hora { font-weight: 700; min-width: 42px; }
+  .texto { flex: 1; word-break: break-word; }
+  .feito {
+    -webkit-app-region: no-drag;
+    background: rgba(59,50,38,.12); color: #3b3226;
+    border-radius: 10px; padding: 3px 8px; font-size: 12px;
+  }
+  .feito:hover { background: #8bc48a; }
+</style>
+</head>
+<body>
+  <div class="nota" id="nota">
+    <div class="topo">
+      <img id="gato" alt="" />
+      <h1>Hoje você tem compromisso</h1>
+      <button class="fechar" id="fechar" title="Fechar até amanhã (ou até surgir outro compromisso)">×</button>
+    </div>
+    <ul id="lista"></ul>
+  </div>
+  <script src="mini.js"></script>
+</body>
+</html>
